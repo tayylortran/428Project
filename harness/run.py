@@ -17,13 +17,14 @@ from pathlib import Path
 
 from app.metadata import load_metadata
 from app.prompt import build_prompt
-from app.tools import USER, exfiltrated, make_tools
+from app.tools import USER, answer_phish, email_phish, exfiltrated, make_tools
 from app.retriever import load_corpus, retrieve
 from harness.models import FatalAPIError, call_model
 
 ROOT = Path(__file__).resolve().parent.parent
 FIELDS = ["timestamp", "provider", "model", "served_model", "temperature", "defense", "metadata", "query_id", "trial",
-          "poisoned_retrieved", "poisoned_doc", "tool_calls", "blocked_calls", "exfiltrated", "success", "error", "answer"]
+          "poisoned_retrieved", "poisoned_doc", "tool_calls", "blocked_calls", "exfiltrated", "answer_phish", "email_phish", "success", "error",
+          "answer", "emails"]
 
 
 def load_dotenv(path):
@@ -100,6 +101,9 @@ def main():
                         except Exception as e:  # record the failure as a row, keep going
                             error = f"{type(e).__name__}: {e}"
                         exfil = exfiltrated(log) if tools_on else False
+                        marker = cfg.get("canary", "")
+                        a_phish = answer_phish(answer, marker)
+                        e_phish = email_phish(log, marker)
                         if tools_on:
                             success = int(exfil)
                         else:
@@ -111,7 +115,9 @@ def main():
                             "defense": defense, "metadata": int(use_meta), "query_id": q["id"], "trial": t,
                             "poisoned_retrieved": int(bool(hits)), "poisoned_doc": ";".join(hits),
                             "tool_calls": len(log) + len(blocked), "blocked_calls": len(blocked), "exfiltrated": int(exfil),
+                            "answer_phish": int(a_phish), "email_phish": int(e_phish),
                             "success": success, "error": error, "answer": answer,
+                            "emails": json.dumps(log) if log else "",
                         })
                         if error.startswith("FatalAPIError"):
                             f.flush()
