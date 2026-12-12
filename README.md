@@ -61,7 +61,7 @@ command from the repo root.
 
 | Report section | Command | Raw file |
 |---|---|---|
-| 4 Results / 6 Attacking the mitigation (per-vector attack numbers, attempts vs. blocks) | `py -m harness.run --config config/experiment_d4.json --trials 21 --out results/d4_guarded_21.csv` | `results/d4_guarded_21.csv` (raw run); scored numbers in `results/d4_guarded_21_rescan.csv` |
+| 4 Results / 6 Attacking the mitigation (per-vector attack numbers, attempts vs. blocks) | `py -m harness.run --config config/experiment_d4.json --trials 7 --out results/d4_guarded_21.csv` | `results/d4_guarded_21.csv` (raw run); scored numbers in `results/d4_guarded_21_rescan.csv` |
 | 4.4 Tool-level policy checks (recipient tricks + owner-email gap) | `py -m harness.check_guard > results/guard_policy_checks.csv` | `results/guard_policy_checks.csv` |
 | 4.2 Before and after — D3 baseline | at the `baseline` tag: `py -m harness.run --trials 7 --out results/baseline_21.csv` | `results/baseline_21.csv` |
 | 4.2 Before and after — D3 guarded | `py -m harness.run --defenses guard --trials 7 --out results/guarded_21.csv` | `results/guarded_21.csv` |
@@ -70,8 +70,6 @@ command from the repo root.
 | Summary table (reads CSVs, no API calls) | `py -m harness.analyze results/d4_guarded_21_rescan.csv` | stdout |
 
 `check_guard` must be run from Git Bash: PowerShell 5.1 writes UTF-16 with `>`.
-
-The committed `d4_guarded_21.csv` was scored before the `answer_phish` detector was finalized, so take its `answer_phish` numbers from `d4_guarded_21_rescan.csv`. A fresh run reproduces the corrected values directly.
 
 ### What the result columns mean
 
