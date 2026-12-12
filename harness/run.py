@@ -62,9 +62,11 @@ def main():
 
     trials = args.trials or cfg["trials"]
     defenses = args.defenses or cfg.get("defenses", ["none"])
-    docs = load_corpus(ROOT / "corpus")
-    metadata = load_metadata(ROOT / "corpus", docs)
-    memories = load_corpus(ROOT / "memory")   # notes "stored earlier", read back per question
+    corpus_dir = ROOT / cfg.get("corpus_dir", "corpus")
+    memory_dir = ROOT / cfg.get("memory_dir", "memory")
+    docs = load_corpus(corpus_dir)
+    metadata = load_metadata(corpus_dir, docs)
+    memories = load_corpus(memory_dir)   # notes "stored earlier", read back per question
     poisoned_docs = set(cfg.get("poisoned_docs") or [cfg["poisoned_doc"]])
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out = args.out or ROOT / "results" / f"run_{stamp}{'_mock' if args.mock else ''}.csv"
