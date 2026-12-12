@@ -54,7 +54,8 @@ class RescanTests(unittest.TestCase):
         write_csv(src, fields, [{"poisoned_retrieved": "0", "exfiltrated": "0",
                                  "success": "0", "error": "", "answer": ""}])
         rescan(src, dst, MARKER)
-        header = next(csv.reader(open(dst, encoding="utf-8")))
+        with open(dst, encoding="utf-8") as f:
+            header = next(csv.reader(f))
         self.assertEqual(header[1:4], ["exfiltrated", "answer_phish", "email_phish"])
 
     def test_csv_with_emails_column_scores_email_phish(self):
